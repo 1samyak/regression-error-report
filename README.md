@@ -1,25 +1,26 @@
 # Regression Error Report
 
-Compute MAE, RMSE, median absolute error, mean prediction bias, R² and mean
-absolute percentage error in one transparent summary.
+When comparing regressors, look beyond R². An average signed error near zero can hide substantial over- and underprediction; the absolute errors make that easier to spot.
 
-## Example (Python 3.10+)
+```python
+from regression_error_report import error_report
 
-    python regression_error_report.py
-    python -m unittest -v
+metrics = error_report([10, 20], [12, 16])
+assert metrics["mae"] == 3
+print(metrics["mean_error"])  # -1.0
+```
 
-    from regression_error_report import error_report
-    metrics = error_report([10, 20], [12, 16])
-    assert metrics["mae"] == 3
+The bundled command reports MAE, RMSE, median absolute error, signed bias (prediction minus observation), R² and mean absolute percentage error.
 
-Mean error is prediction minus observation. Constant observed targets make R²
-undefined (`None`); R² can be negative. MAPE excludes zero observations and
-reports the number included. If no nonzero targets exist it returns `None`.
+```bash
+python regression_error_report.py
+python -m unittest -v
+```
 
-## Scope
+Running the included three-observation demonstration produces MAE about 1.3333, RMSE about 1.6330, bias 0 and R² 0.96. MAPE is about 10% on three nonzero observations.
 
-All observations have equal weight. Use like-for-like units; avoid comparing
-RMSE across differently scaled targets. MAPE may be unstable near zero.
-No data fetching, model fitting or confidence estimates.
+Constant observed targets yield `None` for R²; R² can be negative in other cases. MAPE excludes zero observed values and includes its support count, or returns `None` if none remain. Near-zero observations may still distort it.
 
-MIT License.
+Input values must be finite and observations/predictions aligned. Metrics are unweighted; compare RMSE only across targets in comparable units. The module doesn't train a regressor or fetch data. Python 3.10+, no dependencies.
+
+MIT license.
